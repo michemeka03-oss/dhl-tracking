@@ -240,7 +240,17 @@ const form   = document.getElementById("form");
 const input  = document.getElementById("q");
 const result = document.getElementById("result");
 
+// Creates the exact DHL URL format
+function dhlUrl(trackingNum) {
+  return "/global-en/home/tracking/tracking-express.html?submit=1&tracking-id=" + encodeURIComponent(trackingNum);
+}
+
+// Reads the tracking number from the URL
 function currentTracking() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const trackId = urlParams.get("tracking-id");
+  if (trackId) return trackId;
+  
   const path = location.pathname.match(/\/track\/([^\/]+)\/?$/i);
   if (path) return decodeURIComponent(path[1]);
   return "";
@@ -250,14 +260,14 @@ form.addEventListener("submit", e => {
   e.preventDefault();
   const v = input.value.trim();
   if (!v) return;
-  history.pushState({}, "", "/track/" + encodeURIComponent(v));
+  history.pushState({}, "", dhlUrl(v));
   render(v);
 });
 
 document.querySelectorAll(".samples button").forEach(b => {
   b.addEventListener("click", () => {
     input.value = b.dataset.num;
-    history.pushState({}, "", "/track/" + encodeURIComponent(b.dataset.num));
+    history.pushState({}, "", dhlUrl(b.dataset.num));
     render(b.dataset.num);
   });
 });
@@ -302,8 +312,7 @@ function render(raw) {
   }).join("");
 
   const statusClass = s.key === "delivered" ? "delivered" : "inprogress";
-  const trackUrl = "https://www.dhl.com/global-en/home/tracking/tracking-express.html?submit=1&tracking-id="
-    + encodeURIComponent(norm(s.number));
+  const trackUrl = "https://www.dhl.com" + dhlUrl(norm(s.number));
 
   result.innerHTML = `
     <div class="card">
@@ -352,7 +361,7 @@ const initial = currentTracking() || CONFIG.defaultTrackingNumber;
 if (initial) {
   input.value = initial;
   if (!currentTracking()) {
-    history.replaceState({}, "", "/track/" + encodeURIComponent(initial));
+    history.replaceState({}, "", dhlUrl(initial));
   }
   render(initial);
 }
