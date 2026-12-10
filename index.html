@@ -171,17 +171,19 @@ const CONFIG = {
 
 const DB = {
   "JD246813579012345678": {
-    number: "JD246813579012345678", status: "In transit", key: "in_transit",
-    eta: "Expected delivery Dec 14, 2026", service: "DHL Express Worldwide",
+    number: "JD246813579012345678", status: "With delivery courier", key: "out_for_delivery",
+    eta: "Expected today by 6:00 PM", service: "DHL Express Worldwide",
     weight: "1.5 kg", shipDate: "Dec 8, 2026", origin: "Frankfurt, DE",
     destination: CONFIG.deliveryAddress, signed: "Signature required",
     events: [
-      { when: "Dec 10, 2026 · 9:12 AM", place: "Miami, FL, US",  desc: "Departed from MIAMI GATEWAY" },
-      { when: "Dec 9, 2026 · 10:40 PM", place: "Miami, FL, US",  desc: "Processed at MIAMI GATEWAY" },
-      { when: "Dec 9, 2026 · 4:05 PM", place: "Miami, FL, US",   desc: "Arrived at MIAMI GATEWAY" },
-      { when: "Dec 8, 2026 · 11:30 PM", place: "Leipzig, DE",    desc: "Departed from LEIPZIG" },
-      { when: "Dec 8, 2026 · 8:20 PM", place: "Leipzig, DE",     desc: "Processed at LEIPZIG" },
-      { when: "Dec 8, 2026 · 2:45 PM", place: "Frankfurt, DE",   desc: "Shipment picked up" }
+      { when: "Dec 10, 2026 · 7:48 AM", place: "Plantation, FL, US",     desc: "With delivery courier" },
+      { when: "Dec 10, 2026 · 6:15 AM", place: "Fort Lauderdale, FL, US", desc: "Arrived at delivery facility" },
+      { when: "Dec 10, 2026 · 2:30 AM", place: "Miami, FL, US",          desc: "Departed from MIAMI GATEWAY" },
+      { when: "Dec 9, 2026 · 11:45 PM", place: "Miami, FL, US",          desc: "Processed at MIAMI GATEWAY" },
+      { when: "Dec 9, 2026 · 8:20 PM", place: "Miami, FL, US",           desc: "Arrived at MIAMI GATEWAY" },
+      { when: "Dec 8, 2026 · 11:30 PM", place: "Leipzig, DE",            desc: "Departed from LEIPZIG" },
+      { when: "Dec 8, 2026 · 8:20 PM", place: "Leipzig, DE",             desc: "Processed at LEIPZIG" },
+      { when: "Dec 8, 2026 · 2:45 PM", place: "Frankfurt, DE",           desc: "Shipment picked up" }
     ]
   }
 };
