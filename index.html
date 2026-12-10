@@ -53,9 +53,6 @@ h1{font-size:1.6rem;margin:0 0 .4rem;letter-spacing:-.01em}
 .status.inprogress{color:var(--dhl-red)}
 .num{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;
   color:var(--muted);letter-spacing:.04em}
-.badge{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
-  background:rgba(212,5,17,.08);color:var(--dhl-red);padding:.35rem .7rem;border-radius:4px;
-  align-self:flex-start}
 .address-block{background:#fffbe6;border-top:1px solid #f0e6a8;
   border-bottom:1px solid #f0e6a8;padding:1.1rem 1.75rem;
   display:flex;align-items:flex-start;gap:1rem}
@@ -172,7 +169,6 @@ footer .copy{width:100%;text-align:center;color:#999;font-size:.74rem;margin-top
     <a href="https://www.dhl.com/global-en/home/help-and-support.html" target="_blank" rel="noopener">Help & Support</a>
     <a href="https://www.dhl.com/global-en/home/contact-us.html" target="_blank" rel="noopener">Contact Us</a>
     <a href="https://www.dhl.com/global-en/home.html" target="_blank" rel="noopener">DHL.com</a>
-    <div class="copy">Static prototype — demo data only · not affiliated with DHL</div>
   </div>
 </footer>
 
@@ -244,17 +240,9 @@ const form   = document.getElementById("form");
 const input  = document.getElementById("q");
 const result = document.getElementById("result");
 
-/* Read tracking ID from /track/<num> OR #/<num> OR ?tracking=<num> */
 function currentTracking() {
-  // /track/4567890123
   const path = location.pathname.match(/\/track\/([^\/]+)\/?$/i);
   if (path) return decodeURIComponent(path[1]);
-  // #/4567890123
-  const hash = location.hash.match(/^#\/?(.+)$/);
-  if (hash) return decodeURIComponent(hash[1]);
-  // ?tracking=4567890123
-  const qs = new URLSearchParams(location.search).get("tracking");
-  if (qs) return qs;
   return "";
 }
 
@@ -324,7 +312,6 @@ function render(raw) {
           <h2 class="status ${statusClass}">${esc(s.status)}</h2>
           <div class="num">${esc(s.number)}</div>
         </div>
-        <span class="badge">Demo</span>
       </div>
 
       <div class="address-block">
