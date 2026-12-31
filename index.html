@@ -3,272 +3,344 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FedEx Tracking — In Transit Preview</title>
+<title>FedEx Tracking | 7712 3456 7890 1234</title>
 <style>
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
-  body {
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    background: #f4f4f6; color: #1c1c1c;
-    -webkit-font-smoothing: antialiased;
+  :root{
+    --purple:#4D148C;
+    --purple-dark:#3A0F6A;
+    --orange:#FF6600;
+    --orange-dark:#E55A00;
+    --ink:#1C1C1C;
+    --muted:#767676;
+    --line:#E6E6EC;
+    --bg:#F4F4F6;
   }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  a{text-decoration:none}
 
   /* ===== Top utility bar ===== */
-  .topbar {
-    background: #4d148c; height: 34px;
-    display: flex; align-items: center; padding: 0 24px;
+  .topbar{
+    background:var(--purple); height:34px;
+    display:flex; align-items:center; padding:0 24px;
   }
-  .topbar .links { display: flex; gap: 22px; margin-left: auto; }
-  .topbar a { color: #fff; font-size: 12px; text-decoration: none; opacity: .85; }
-  .topbar a:hover { opacity: 1; text-decoration: underline; }
+  .topbar .links{margin-left:auto; display:flex; gap:22px}
+  .topbar a{color:#fff; font-size:12px; opacity:.85}
+  .topbar a:hover{opacity:1; text-decoration:underline}
 
   /* ===== Header ===== */
-  header {
-    background: #fff; border-bottom: 1px solid #e3e3e8;
-    padding: 18px 24px; display: flex; align-items: center; gap: 32px;
+  header{
+    background:#fff; border-bottom:1px solid var(--line);
+    padding:0 24px; height:64px;
+    display:flex; align-items:center; gap:36px;
   }
-  .logo {
-    font-size: 30px; font-weight: 800; letter-spacing: -1.5px;
-    line-height: 1; user-select: none;
+  .logo{
+    font-size:28px; font-weight:800; letter-spacing:-1.4px;
+    line-height:1; user-select:none;
   }
-  .logo .fed { color: #4d148c; }
-  .logo .ex  { color: #ff6600; }
-  .mainnav { display: flex; gap: 26px; }
-  .mainnav a {
-    color: #2c2c2c; font-size: 14px; font-weight: 600;
-    text-decoration: none; padding: 6px 0;
+  .logo .fed{color:var(--purple)}
+  .logo .ex{color:var(--orange)}
+  .mainnav{display:flex; gap:26px; margin-left:8px}
+  .mainnav a{
+    color:#2c2c2c; font-size:14px; font-weight:600;
+    padding:22px 0 19px; border-bottom:3px solid transparent;
   }
-  .mainnav a:hover { color: #4d148c; }
-  .mainnav a.active { color: #4d148c; border-bottom: 3px solid #ff6600; }
+  .mainnav a:hover{color:var(--purple)}
+  .mainnav a.active{color:var(--purple); border-bottom-color:var(--orange)}
 
-  /* ===== Page shell ===== */
-  .shell { max-width: 1080px; margin: 0 auto; padding: 28px 24px 60px; }
+  /* ===== Shell ===== */
+  .shell{max-width:1080px; margin:0 auto; padding:28px 24px 64px}
 
   /* ===== Tracking bar ===== */
-  .trackbar {
-    display: flex; gap: 0; background: #fff;
-    border: 1px solid #dcdce2; border-radius: 6px;
-    padding: 5px; box-shadow: 0 2px 8px rgba(0,0,0,.05);
-    margin-bottom: 24px;
+  .trackbar{
+    display:flex; background:#fff; border:1px solid #DCDCE2;
+    border-radius:6px; padding:5px;
+    box-shadow:0 2px 8px rgba(0,0,0,.05);
+    margin-bottom:24px;
   }
-  .trackbar input {
-    flex: 1; border: 0; outline: none; font-size: 15px;
-    padding: 12px 14px; font-family: inherit; color: #1c1c1c;
-    min-width: 0;
+  .trackbar input{
+    flex:1; border:0; outline:none; font-size:15px;
+    padding:12px 14px; font-family:inherit; color:var(--ink);
+    min-width:0;
   }
-  .trackbar input::placeholder { color: #9a9aa5; }
-  .trackbar button {
-    background: #ff6600; color: #fff; border: 0;
-    font-size: 13px; font-weight: 700; letter-spacing: .05em;
-    padding: 0 30px; border-radius: 4px; cursor: pointer;
-    text-transform: uppercase;
+  .trackbar input::placeholder{color:#9A9AA5}
+  .trackbar button{
+    background:var(--orange); color:#fff; border:0; cursor:pointer;
+    font-size:13px; font-weight:700; letter-spacing:.05em;
+    padding:0 30px; border-radius:4px; text-transform:uppercase;
   }
-  .trackbar button:hover { background: #e55a00; }
+  .trackbar button:hover{background:var(--orange-dark)}
 
-  /* ===== Two-column layout ===== */
-  .grid {
-    display: grid; grid-template-columns: 1fr 320px; gap: 20px;
-    align-items: start;
+  /* ===== Layout ===== */
+  .grid{
+    display:grid; grid-template-columns:1fr 320px;
+    gap:20px; align-items:start;
   }
-  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  @media (max-width:860px){ .grid{grid-template-columns:1fr} }
 
-  /* ===== Status card ===== */
-  .panel {
-    background: #fff; border-radius: 8px;
-    box-shadow: 0 2px 10px rgba(0,0,0,.06);
-    overflow: hidden;
+  .panel{
+    background:#fff; border-radius:8px;
+    box-shadow:0 2px 10px rgba(0,0,0,.06);
+    overflow:hidden;
   }
-  .panel + .panel { margin-top: 20px; }
+  .panel + .panel{margin-top:20px}
 
-  .status-head {
-    padding: 24px 28px 20px;
-    border-bottom: 1px solid #ececf0;
+  /* ===== Status head ===== */
+  .status-head{padding:24px 28px 20px; border-bottom:1px solid var(--line)}
+  .kicker{
+    font-size:11px; font-weight:700; letter-spacing:.1em;
+    text-transform:uppercase; color:#8A8A95; margin-bottom:6px;
   }
-  .status-kicker {
-    font-size: 11px; font-weight: 700; letter-spacing: .1em;
-    text-transform: uppercase; color: #8a8a95; margin-bottom: 6px;
+  .status-title{
+    font-size:28px; font-weight:800; color:var(--purple);
+    line-height:1.15; margin:0 0 8px;
   }
-  .status-title {
-    font-size: 26px; font-weight: 800; color: #4d148c;
-    line-height: 1.15; margin: 0 0 6px;
-  }
-  .status-desc { font-size: 14px; color: #555; line-height: 1.5; margin: 0; }
-  .status-desc strong { color: #1c1c1c; }
+  .status-desc{font-size:14px; color:#555; line-height:1.55; margin:0}
+  .status-desc strong{color:var(--ink)}
 
-  /* ===== Progress stepper ===== */
-  .stepper {
-    display: flex; padding: 26px 28px 8px;
-    position: relative;
+  .ship-to{
+    margin-top:12px; display:flex; gap:8px; align-items:flex-start;
+    font-size:14px; color:var(--ink);
   }
-  .stepper::before {
-    content: ""; position: absolute;
-    top: 36px; left: 48px; right: 48px; height: 3px;
-    background: #e6e6ec;
+  .ship-to .pin{
+    flex:none; width:16px; height:16px; margin-top:2px;
+    border-radius:50%; border:2px solid var(--purple);
+    position:relative;
   }
-  .stepper .fill {
-    position: absolute; top: 36px; left: 48px; height: 3px;
-    background: #4d148c; width: 62%;
+  .ship-to .pin::after{
+    content:""; position:absolute; left:50%; top:50%;
+    width:5px; height:5px; border-radius:50%;
+    background:var(--purple); transform:translate(-50%,-50%);
   }
-  .step {
-    flex: 1; text-align: center; position: relative; z-index: 1;
-  }
-  .step .dot {
-    width: 22px; height: 22px; border-radius: 50%;
-    background: #fff; border: 3px solid #d3d3db;
-    margin: 0 auto 10px; display: grid; place-items: center;
-    font-size: 11px; font-weight: 800; color: #fff;
-  }
-  .step.done .dot { background: #4d148c; border-color: #4d148c; }
-  .step.current .dot {
-    background: #ff6600; border-color: #ff6600;
-    box-shadow: 0 0 0 5px rgba(255,102,0,.18);
-  }
-  .step .lbl {
-    font-size: 11px; font-weight: 700; letter-spacing: .04em;
-    text-transform: uppercase; color: #8a8a95; line-height: 1.3;
-    padding: 0 6px;
-  }
-  .step.done .lbl, .step.current .lbl { color: #1c1c1c; }
+  .ship-to .lbl{font-size:11px; text-transform:uppercase;
+    letter-spacing:.06em; color:#8A8A95; display:block; margin-bottom:1px}
+  .ship-to .val{font-weight:700; line-height:1.4}
 
-  /* ===== ETA strip ===== */
-  .eta-strip {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    border-top: 1px solid #ececf0;
+  /* ===== Delay alert ===== */
+  .delay-alert{
+    display:flex; gap:14px; align-items:flex-start;
+    background:#FFF8E6;
+    border-top:1px solid #FDE68A;
+    border-bottom:1px solid #FDE68A;
+    padding:16px 28px;
   }
-  .eta-strip .cell {
-    padding: 18px 24px; border-right: 1px solid #ececf0;
+  .delay-icon{
+    flex:none;
+    width:22px; height:22px; border-radius:50%;
+    background:#F59E0B; color:#fff;
+    display:grid; place-items:center;
+    font-weight:800; font-size:13px;
+    margin-top:1px;
   }
-  .eta-strip .cell:last-child { border-right: 0; }
-  .eta-strip .k {
-    font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
-    color: #8a8a95; margin-bottom: 4px;
+  .delay-title{
+    font-size:14px; font-weight:700; color:#92400E; margin-bottom:4px;
+    line-height:1.35;
   }
-  .eta-strip .v { font-size: 14px; font-weight: 700; color: #1c1c1c; }
+  .delay-body{
+    font-size:13px; color:#78350F; line-height:1.55;
+  }
+
+  /* ===== Stepper ===== */
+  .stepper{display:flex; padding:26px 28px 10px; position:relative}
+  .step{flex:1; text-align:center; position:relative}
+  .step:not(:first-child)::before{
+    content:""; position:absolute; top:10px; right:50%;
+    width:100%; height:3px; background:#E6E6EC;
+    margin-right:14px; z-index:0;
+  }
+  .step.done:not(:first-child)::before{background:var(--purple)}
+  .step .dot{
+    position:relative; z-index:1;
+    width:22px; height:22px; border-radius:50%;
+    background:#fff; border:3px solid #D3D3DB;
+    margin:0 auto 10px;
+    display:grid; place-items:center;
+    font-size:11px; font-weight:800; color:#fff;
+  }
+  .step.done .dot{background:var(--purple); border-color:var(--purple)}
+  .step.current .dot{
+    background:var(--orange); border-color:var(--orange);
+    box-shadow:0 0 0 5px rgba(255,102,0,.18);
+    animation:pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{box-shadow:0 0 0 5px rgba(255,102,0,.18)}
+    50%{box-shadow:0 0 0 9px rgba(255,102,0,.07)}
+  }
+  .step .lbl{
+    font-size:11px; font-weight:700; letter-spacing:.04em;
+    text-transform:uppercase; color:#8A8A95; line-height:1.3;
+    padding:0 6px;
+  }
+  .step.done .lbl, .step.current .lbl{color:var(--ink)}
+
+  /* ===== Summary strip ===== */
+  .strip{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+    border-top:1px solid var(--line);
+  }
+  .strip .cell{padding:18px 24px; border-right:1px solid var(--line)}
+  .strip .cell:last-child{border-right:0}
+  .strip .k{font-size:11px; text-transform:uppercase; letter-spacing:.06em;
+    color:#8A8A95; margin-bottom:4px}
+  .strip .v{font-size:14px; font-weight:700}
 
   /* ===== History ===== */
-  .hist-head {
-    padding: 20px 28px 0;
-    display: flex; justify-content: space-between; align-items: baseline;
+  .hist-head{
+    padding:20px 28px 0;
+    display:flex; justify-content:space-between; align-items:baseline;
   }
-  .hist-head h2 {
-    font-size: 15px; font-weight: 700; margin: 0;
-    text-transform: uppercase; letter-spacing: .06em; color: #4d148c;
+  .hist-head h2{
+    font-size:15px; font-weight:700; margin:0;
+    text-transform:uppercase; letter-spacing:.06em; color:var(--purple);
   }
-  .hist-head a { font-size: 13px; color: #4d148c; font-weight: 600; text-decoration: none; }
-  .hist-head a:hover { text-decoration: underline; }
+  .hist-head a{font-size:13px; color:var(--purple); font-weight:600}
+  .hist-head a:hover{text-decoration:underline}
 
-  .hist-list { list-style: none; margin: 12px 0 0; padding: 0 28px 24px; }
-  .hist-list li {
-    position: relative; padding: 14px 0 14px 26px;
-    border-bottom: 1px solid #f2f2f5;
-    display: flex; justify-content: space-between; gap: 16px;
-    font-size: 13.5px;
+  table.history{width:100%; border-collapse:collapse; margin-top:12px}
+  table.history th{
+    text-align:left; font-size:11px; letter-spacing:.06em;
+    text-transform:uppercase; color:#8A8A95;
+    padding:10px 24px; border-bottom:1px solid var(--line);
+    background:#FAFAFC; font-weight:700;
   }
-  .hist-list li:last-child { border-bottom: 0; }
-  .hist-list li::before {
-    content: ""; position: absolute; left: 0; top: 19px;
-    width: 9px; height: 9px; border-radius: 50%;
-    background: #d3d3db;
+  table.history td{
+    padding:15px 24px; border-bottom:1px solid #F1F1F4;
+    font-size:14px; vertical-align:top;
   }
-  .hist-list li:first-child::before {
-    background: #ff6600; box-shadow: 0 0 0 4px rgba(255,102,0,.18);
-  }
-  .hist-list .desc { font-weight: 600; color: #1c1c1c; }
-  .hist-list .loc { color: #555; font-size: 12.5px; margin-top: 2px; }
-  .hist-list .when {
-    color: #767676; font-size: 12px; white-space: nowrap;
-    text-align: right; min-width: 96px;
+  table.history tr:last-child td{border-bottom:0}
+  table.history td.date{font-weight:700; white-space:nowrap; width:120px}
+  table.history td.time{color:#555; white-space:nowrap; width:80px}
+  table.history td.activity{font-weight:600; color:var(--ink)}
+  table.history td.location{color:#555}
+  table.history tr:first-child td{background:#FDF6EE}
+  table.history tr:first-child td.activity{color:#B34A00}
+
+  @media (max-width:600px){
+    table.history td.time, table.history th:nth-child(2){display:none}
+    .status-title{font-size:24px}
+    header{flex-wrap:wrap; height:auto; padding:14px 24px; gap:10px}
+    .mainnav{gap:16px; overflow-x:auto; width:100%}
+    .mainnav a{padding:10px 0}
   }
 
   /* ===== Facts sidebar ===== */
-  .facts { padding: 20px 24px 24px; }
-  .facts h3 {
-    font-size: 12px; font-weight: 700; letter-spacing: .08em;
-    text-transform: uppercase; color: #4d148c;
-    margin: 0 0 14px; padding-bottom: 10px;
-    border-bottom: 1px solid #ececf0;
+  .facts{padding:20px 24px 24px}
+  .facts h3{
+    font-size:12px; font-weight:700; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--purple);
+    margin:0 0 14px; padding-bottom:10px;
+    border-bottom:1px solid var(--line);
   }
-  .fact { margin-bottom: 14px; }
-  .fact:last-child { margin-bottom: 0; }
-  .fact .k {
-    font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em;
-    color: #8a8a95; margin-bottom: 2px;
-  }
-  .fact .v { font-size: 13.5px; font-weight: 600; color: #1c1c1c; line-height: 1.35; }
-  .fact .v.mono { font-family: "SF Mono", Menlo, monospace; font-size: 13px; }
+  .fact{margin-bottom:14px}
+  .fact:last-child{margin-bottom:0}
+  .fact .k{font-size:10.5px; text-transform:uppercase; letter-spacing:.06em;
+    color:#8A8A95; margin-bottom:2px}
+  .fact .v{font-size:13.5px; font-weight:600; line-height:1.4}
+  .fact .v.mono{font-family:"SF Mono",Menlo,monospace; font-size:13px}
 
-  .actions { padding: 0 24px 24px; }
-  .actions a {
-    display: block; text-align: center;
-    font-size: 13px; font-weight: 700; letter-spacing: .03em;
-    text-decoration: none; padding: 11px 0; border-radius: 5px;
-    margin-bottom: 10px;
+  /* ===== Actions ===== */
+  .actions{padding:20px 24px 24px}
+  .actions a{
+    display:block; text-align:center; font-size:13px; font-weight:700;
+    letter-spacing:.03em; padding:11px 0; border-radius:5px;
+    margin-bottom:10px;
   }
-  .actions a.primary { background: #4d148c; color: #fff; }
-  .actions a.primary:hover { background: #3a0f6a; }
-  .actions a.ghost {
-    color: #4d148c; border: 1px solid #d8cbe8;
-  }
-  .actions a.ghost:hover { background: #f7f2fc; }
+  .actions a:last-child{margin-bottom:0}
+  .actions a.primary{background:var(--purple); color:#fff}
+  .actions a.primary:hover{background:var(--purple-dark)}
+  .actions a.ghost{color:var(--purple); border:1px solid #D8CBE8}
+  .actions a.ghost:hover{background:#F7F2FC}
 
-  footer {
-    border-top: 1px solid #e3e3e8; padding: 24px;
-    text-align: center; font-size: 12px; color: #767676;
+  /* ===== Footer ===== */
+  footer{
+    border-top:1px solid var(--line); padding:24px;
+    text-align:center; font-size:12px; color:var(--muted);
   }
-  footer a { color: #4d148c; text-decoration: none; }
-  footer a:hover { text-decoration: underline; }
+  footer a{color:var(--purple)}
+  footer a:hover{text-decoration:underline}
+  footer p{margin:6px 0}
 </style>
 </head>
 <body>
 
-  <!-- Top bar -->
+  <!-- ============ TOP BAR ============ -->
   <div class="topbar">
     <div class="links">
-      <a href="#">Sign Up</a>
-      <a href="#">Log In</a>
-      <a href="#">Help</a>
+      <a href="https://www.fedex.com/en-us/home.html" target="_blank" rel="noopener noreferrer">Sign Up</a>
+      <a href="https://www.fedex.com/login" target="_blank" rel="noopener noreferrer">Log In</a>
+      <a href="https://www.fedex.com/en-us/customer-support.html" target="_blank" rel="noopener noreferrer">Help</a>
     </div>
   </div>
 
-  <!-- Header -->
+  <!-- ============ HEADER ============ -->
   <header>
-    <div class="logo"><span class="fed">Fed</span><span class="ex">Ex</span></div>
+    <a class="logo" href="https://www.fedex.com/en-us/home.html" target="_blank" rel="noopener noreferrer">
+      <span class="fed">Fed</span><span class="ex">Ex</span>
+    </a>
     <nav class="mainnav">
-      <a href="#">Ship</a>
-      <a href="#" class="active">Track</a>
-      <a href="#">Manage</a>
-      <a href="#">Print</a>
-      <a href="#">Locations</a>
-      <a href="#">Support</a>
+      <a href="https://www.fedex.com/en-us/shipping.html" target="_blank" rel="noopener noreferrer">Ship</a>
+      <a class="active" href="https://www.fedex.com/en-us/tracking.html" target="_blank" rel="noopener noreferrer">Track</a>
+      <a href="https://www.fedex.com/en-us/shipping/manage.html" target="_blank" rel="noopener noreferrer">Manage</a>
+      <a href="https://www.fedex.com/en-us/shipping/print-online.html" target="_blank" rel="noopener noreferrer">Print</a>
+      <a href="https://www.fedex.com/en-us/locations.html" target="_blank" rel="noopener noreferrer">Locations</a>
+      <a href="https://www.fedex.com/en-us/customer-support.html" target="_blank" rel="noopener noreferrer">Support</a>
     </nav>
   </header>
 
-  <div class="shell">
+  <main class="shell">
 
-    <!-- Tracking bar -->
-    <form class="trackbar" onsubmit="return false;">
-      <input type="text" placeholder="Enter a tracking, door tag, or confirmation number" value="7712 3456 7890 1234">
+    <!-- ============ TRACKING BAR ============ -->
+    <form class="trackbar" id="trackForm">
+      <input id="trackNumber" type="text" value="7712 3456 7890 1234"
+             aria-label="Tracking number"
+             placeholder="Enter a tracking, door tag, or confirmation number">
       <button type="submit">Track</button>
     </form>
 
     <div class="grid">
 
-      <!-- ============ LEFT COLUMN ============ -->
+      <!-- ============ MAIN COLUMN ============ -->
       <div>
 
         <!-- Status panel -->
-        <div class="panel">
+        <section class="panel">
           <div class="status-head">
-            <div class="status-kicker">Tracking status</div>
+            <div class="kicker">Tracking status</div>
             <h1 class="status-title">In Transit</h1>
             <p class="status-desc">
-              On the way — estimated delivery <strong>Thursday, Jan 2 by 8:00 PM</strong>
+              Estimated delivery <strong data-sf="estimatedDelivery">Friday, January 1, 2027 by 8:00 PM</strong>
             </p>
+            <div class="ship-to">
+              <span class="pin" aria-hidden="true"></span>
+              <span>
+                <span class="lbl">Delivering to</span>
+                <span class="val">
+                  <span data-sf="recipient">Dung BUI</span><br>
+                  <span data-sf="deliveryAddress">5339 NW LAMOORE LANE, PSL, FL 34983 USA</span>
+                </span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Delay apology banner -->
+          <div class="delay-alert" role="alert">
+            <div class="delay-icon">!</div>
+            <div>
+              <div class="delay-title">We're sorry — your package is running slightly behind schedule</div>
+              <div class="delay-body">
+                Your shipment is in transit and moving toward its destination, but a temporary service disruption has caused a slight delay. We're doing everything we can to get it to you as quickly as possible and will update this page as soon as more information is available.
+              </div>
+            </div>
           </div>
 
           <!-- Progress stepper -->
-          <div class="stepper">
-            <div class="fill"></div>
+          <div class="stepper" aria-label="Shipment progress">
             <div class="step done">
               <div class="dot">✓</div>
               <div class="lbl">Label<br>created</div>
@@ -277,8 +349,8 @@
               <div class="dot">✓</div>
               <div class="lbl">Picked<br>up</div>
             </div>
-            <div class="step current">
-              <div class="dot">●</div>
+            <div class="step done current">
+              <div class="dot"></div>
               <div class="lbl">In<br>transit</div>
             </div>
             <div class="step">
@@ -291,121 +363,175 @@
             </div>
           </div>
 
-          <!-- ETA strip -->
-          <div class="eta-strip">
+          <!-- Summary strip -->
+          <div class="strip">
             <div class="cell">
               <div class="k">Estimated delivery</div>
-              <div class="v">Thu, Jan 2 · 8:00 PM</div>
-            </div>
-            <div class="cell">
-              <div class="k">Last update</div>
-              <div class="v">Today, 9:15 PM</div>
+              <div class="v" data-sf="estimatedShort">Jan 1, 2027</div>
             </div>
             <div class="cell">
               <div class="k">Service</div>
-              <div class="v">FedEx Ground</div>
+              <div class="v" data-sf="service">FedEx Ground</div>
+            </div>
+            <div class="cell">
+              <div class="k">Ship date</div>
+              <div class="v" data-sf="shipDate">Dec 29, 2026</div>
+            </div>
+            <div class="cell">
+              <div class="k">Weight</div>
+              <div class="v" data-sf="weight">5 lb 0 oz</div>
             </div>
           </div>
-        </div>
+        </section>
 
-        <!-- History panel -->
-        <div class="panel">
+        <!-- Travel history -->
+        <section class="panel">
           <div class="hist-head">
             <h2>Travel history</h2>
-            <a href="#">Show all updates</a>
+            <a href="https://www.fedex.com/en-us/tracking.html" target="_blank" rel="noopener noreferrer">Show all updates</a>
           </div>
-          <ul class="hist-list">
-            <li>
-              <div>
-                <div class="desc">In transit</div>
-                <div class="loc">Portland, OR</div>
-              </div>
-              <div class="when">Today<br>9:15 PM</div>
-            </li>
-            <li>
-              <div>
-                <div class="desc">Departed FedEx hub</div>
-                <div class="loc">Sacramento, CA</div>
-              </div>
-              <div class="when">Today<br>4:05 PM</div>
-            </li>
-            <li>
-              <div>
-                <div class="desc">Arrived at FedEx hub</div>
-                <div class="loc">Sacramento, CA</div>
-              </div>
-              <div class="when">Dec 30<br>11:30 AM</div>
-            </li>
-            <li>
-              <div>
-                <div class="desc">Picked up</div>
-                <div class="loc">Los Angeles, CA</div>
-              </div>
-              <div class="when">Dec 28<br>4:05 PM</div>
-            </li>
-            <li>
-              <div>
-                <div class="desc">Label created</div>
-                <div class="loc">Online</div>
-              </div>
-              <div class="when">Dec 28<br>9:30 AM</div>
-            </li>
-          </ul>
-        </div>
+          <table class="history">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Activity</th>
+                <th>Location</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="date">Dec 31, 2026</td>
+                <td class="time">4:15 PM</td>
+                <td class="activity">In transit — minor delay</td>
+                <td class="location">Jacksonville, FL</td>
+              </tr>
+              <tr>
+                <td class="date">Dec 31, 2026</td>
+                <td class="time">11:30 AM</td>
+                <td class="activity">Arrived at FedEx hub</td>
+                <td class="location">Jacksonville, FL</td>
+              </tr>
+              <tr>
+                <td class="date">Dec 30, 2026</td>
+                <td class="time">9:15 PM</td>
+                <td class="activity">Departed FedEx hub</td>
+                <td class="location">Memphis, TN</td>
+              </tr>
+              <tr>
+                <td class="date">Dec 30, 2026</td>
+                <td class="time">4:05 PM</td>
+                <td class="activity">Picked up</td>
+                <td class="location">Memphis, TN</td>
+              </tr>
+              <tr>
+                <td class="date">Dec 29, 2026</td>
+                <td class="time">9:30 AM</td>
+                <td class="activity">Label created</td>
+                <td class="location">Online</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
 
       </div>
 
-      <!-- ============ RIGHT COLUMN ============ -->
-      <div>
+      <!-- ============ SIDEBAR ============ -->
+      <aside>
 
-        <!-- Shipment facts -->
-        <div class="panel">
+        <section class="panel">
           <div class="facts">
             <h3>Shipment facts</h3>
             <div class="fact">
               <div class="k">Tracking number</div>
-              <div class="v mono">7712 3456 7890 1234</div>
+              <div class="v mono" data-sf="trackingNumber">7712 3456 7890 1234</div>
             </div>
             <div class="fact">
-              <div class="k">Origin</div>
-              <div class="v">Los Angeles, CA</div>
+              <div class="k">Service</div>
+              <div class="v" data-sf="service">FedEx Ground</div>
+            </div>
+            <div class="fact">
+              <div class="k">Shipped from</div>
+              <div class="v" data-sf="origin">3875 Airways Boulevard, Memphis, TN 38116, USA</div>
             </div>
             <div class="fact">
               <div class="k">Destination</div>
-              <div class="v">Seattle, WA</div>
+              <div class="v" data-sf="destination">5339 NW LAMOORE LANE, PSL, FL 34983 USA</div>
+            </div>
+            <div class="fact">
+              <div class="k">Recipient</div>
+              <div class="v" data-sf="recipient">Dung BUI</div>
             </div>
             <div class="fact">
               <div class="k">Ship date</div>
-              <div class="v">Dec 28, 2026</div>
+              <div class="v" data-sf="shipDate">Dec 29, 2026</div>
+            </div>
+            <div class="fact">
+              <div class="k">Estimated delivery</div>
+              <div class="v" data-sf="estimatedShort">Jan 1, 2027</div>
             </div>
             <div class="fact">
               <div class="k">Weight</div>
-              <div class="v">5 lb 0 oz</div>
+              <div class="v" data-sf="weight">5 lb 0 oz</div>
             </div>
             <div class="fact">
               <div class="k">Pieces</div>
-              <div class="v">1</div>
+              <div class="v" data-sf="pieces">1</div>
             </div>
           </div>
-        </div>
+        </section>
 
-        <!-- Actions -->
-        <div class="panel">
-          <div class="actions" style="padding-top:20px;">
-            <a href="#" class="primary">Get delivery notifications</a>
-            <a href="#" class="ghost">Report a problem</a>
+        <section class="panel">
+          <div class="actions">
+            <a class="primary" href="https://www.fedex.com/en-us/delivery-manager.html" target="_blank" rel="noopener noreferrer">Get delivery notifications</a>
+            <a class="ghost" href="https://www.fedex.com/en-us/tracking.html" target="_blank" rel="noopener noreferrer">View all updates</a>
+            <a class="ghost" href="https://www.fedex.com/en-us/customer-support.html" target="_blank" rel="noopener noreferrer">Report a problem</a>
           </div>
-        </div>
+        </section>
 
-      </div>
-
+      </aside>
     </div>
-  </div>
+  </main>
 
   <footer>
-    <p>© 2026 — Static preview mockup. Not affiliated with FedEx.</p>
-    <p><a href="#">Privacy</a> · <a href="#">Terms</a> · <a href="#">Contact</a></p>
+    <p>Preview build — static mockup. Not affiliated with or endorsed by FedEx.</p>
+    <p>
+      <a href="https://www.fedex.com/en-us/legal/privacy-policy.html" target="_blank" rel="noopener noreferrer">Privacy</a> ·
+      <a href="https://www.fedex.com/en-us/legal/terms-of-use.html" target="_blank" rel="noopener noreferrer">Terms</a> ·
+      <a href="https://www.fedex.com/en-us/customer-support.html" target="_blank" rel="noopener noreferrer">Contact</a>
+    </p>
   </footer>
 
+<script>
+  /* ============================================================
+     ALL PAGE DATA — edit here, everything updates automatically.
+     ============================================================ */
+  const SITE = {
+    trackingNumber:    "7712 3456 7890 1234",
+    origin:            "3875 Airways Boulevard, Memphis, TN 38116, USA",
+    deliveryAddress:   "5339 NW LAMOORE LANE, PSL, FL 34983 USA",
+    destination:       "5339 NW LAMOORE LANE, PSL, FL 34983 USA",
+    recipient:         "Dung BUI",
+    service:           "FedEx Ground",
+    shipDate:          "Dec 29, 2026",
+    estimatedDelivery: "Friday, January 1, 2027 by 8:00 PM",
+    estimatedShort:    "Jan 1, 2027",
+    weight:            "5 lb 0 oz",
+    pieces:            "1"
+  };
+
+  document.querySelectorAll("[data-sf]").forEach(el => {
+    const key = el.getAttribute("data-sf");
+    if (SITE[key] != null) el.textContent = SITE[key];
+  });
+
+  document.getElementById("trackNumber").value = SITE.trackingNumber;
+  document.title = "FedEx Tracking | " + SITE.trackingNumber;
+
+  document.getElementById("trackForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    window.open("https://www.fedex.com/en-us/tracking.html", "_blank", "noopener,noreferrer");
+  });
+</script>
 </body>
 </html>
