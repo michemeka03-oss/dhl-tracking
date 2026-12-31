@@ -1,319 +1,411 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DHL Tracking — Track your shipment</title>
+<title>FedEx Tracking — In Transit Preview</title>
 <style>
-:root{
-  --dhl-yellow:#FFCC00; --dhl-yellow-dark:#E6B800;
-  --dhl-red:#D40511; --dhl-green:#007A33;
-  --ink:#333; --muted:#666; --line:#e0e0e0; --bg:#f5f5f5; --card:#fff;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
-  -webkit-font-smoothing:antialiased}
-a{color:inherit}
-.dhl-header{background:var(--dhl-yellow);border-bottom:3px solid var(--dhl-red)}
-.dhl-header .wrap{max-width:1040px;margin:0 auto;padding:0 1.25rem;
-  display:flex;align-items:center;gap:1rem;height:68px}
-.dhl-logo{font-family:Arial,"Helvetica Neue",sans-serif;font-weight:900;
-  font-size:2rem;letter-spacing:-.04em;color:var(--dhl-red);
-  text-decoration:none;line-height:1;user-select:none}
-.dhl-divider{width:1px;height:26px;background:rgba(0,0,0,.2)}
-.dhl-section{font-size:1rem;font-weight:600}
-.dhl-header nav{margin-left:auto;display:flex;gap:1.4rem;font-size:.88rem;font-weight:600}
-.dhl-header nav a{text-decoration:none;opacity:.85}
-.dhl-header nav a:hover{opacity:1;text-decoration:underline}
-.wrap-main{max-width:820px;margin:0 auto;padding:2.5rem 1.25rem 3rem}
-h1{font-size:1.6rem;margin:0 0 .4rem;letter-spacing:-.01em}
-.lede{color:var(--muted);margin:0 0 1.5rem;font-size:.95rem;line-height:1.5}
-.search{display:flex;gap:.6rem;max-width:560px;margin-bottom:1.5rem}
-.search input{flex:1;padding:.85rem 1rem;font-size:1rem;border:1px solid #c4c4c4;
-  border-radius:6px;background:#fff;outline:none;font-family:inherit}
-.search input:focus{border-color:var(--dhl-red);box-shadow:0 0 0 3px rgba(212,5,17,.12)}
-.search button{padding:.85rem 1.6rem;font-size:1rem;font-weight:700;border:0;
-  border-radius:6px;background:var(--dhl-yellow);cursor:pointer;font-family:inherit;
-  transition:background .15s}
-.search button:hover{background:var(--dhl-yellow-dark)}
-#result{margin-top:1rem}
-.card{background:var(--card);border-radius:8px;border:1px solid var(--line);
-  overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05);animation:fade .22s ease}
-@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.card-head{padding:1.5rem 1.75rem 1.25rem;border-bottom:1px solid var(--line);
-  display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}
-.status{font-size:1.55rem;font-weight:700;margin:0 0 .25rem}
-.status.delivered{color:var(--dhl-green)}
-.status.inprogress{color:var(--dhl-red)}
-.num{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;
-  color:var(--muted);letter-spacing:.04em}
-.address-block{background:#fffbe6;border-top:1px solid #f0e6a8;
-  border-bottom:1px solid #f0e6a8;padding:1.1rem 1.75rem;
-  display:flex;align-items:flex-start;gap:1rem}
-.address-block svg{flex-shrink:0;margin-top:2px}
-.address-label{font-size:.7rem;font-weight:700;text-transform:uppercase;
-  letter-spacing:.09em;color:#8a7500;margin-bottom:.35rem}
-.address-value{font-size:.98rem;font-weight:600;line-height:1.55;white-space:pre-line;color:#333}
-.steps{display:flex;padding:1.5rem 1.75rem 0}
-.step{flex:1;position:relative;text-align:center;font-size:.72rem;line-height:1.35;
-  color:var(--muted);font-weight:600;padding:0 .25rem}
-.step::before{content:"";position:absolute;top:10px;left:50%;right:-50%;height:3px;
-  background:var(--line);z-index:0}
-.step:last-child::before{display:none}
-.step.done::before{background:var(--dhl-yellow)}
-.dot{position:relative;z-index:1;width:22px;height:22px;margin:0 auto .5rem;
-  border-radius:50%;background:#fff;border:3px solid var(--line);box-sizing:border-box}
-.step.done .dot{background:var(--dhl-yellow);border-color:var(--dhl-yellow)}
-.step.done .dot::after{content:"✓";position:absolute;inset:0;display:flex;
-  align-items:center;justify-content:center;font-size:12px;font-weight:900;color:var(--ink)}
-.step.current .dot{background:var(--dhl-red);border-color:var(--dhl-red);
-  box-shadow:0 0 0 4px rgba(212,5,17,.15)}
-.step.current .dot::after{display:none}
-.step.current{color:var(--dhl-red)}
-.step.done{color:var(--ink)}
-.details{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
-  margin-top:1.5rem;border-top:1px solid var(--line)}
-.details>div{background:#fafafa;padding:1rem 1.5rem}
-.details dt{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;
-  color:var(--muted);font-weight:700;margin:0 0 .3rem}
-.details dd{margin:0;font-size:.92rem;font-weight:600;line-height:1.35}
-.tl-head{padding:1.5rem 1.75rem .5rem;font-size:.72rem;font-weight:700;
-  text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
-.timeline{list-style:none;margin:0;padding:.25rem 1.75rem 1.75rem}
-.timeline li{position:relative;padding:0 0 1.35rem 1.6rem}
-.timeline li::before{content:"";position:absolute;left:0;top:5px;width:11px;height:11px;
-  border-radius:50%;background:var(--dhl-green);}
-.timeline li::after{content:"";position:absolute;left:5px;top:18px;bottom:0;width:1px;
-  background:var(--dhl-green);}
-.timeline li:last-child{padding-bottom:0}
-.timeline li:last-child::after{display:none}
-.timeline li.latest::before{background:var(--dhl-red);
-  box-shadow:0 0 0 3px rgba(212,5,17,.18)}
-.timeline li.delivered::before{background:var(--dhl-green);
-  box-shadow:0 0 0 3px rgba(0,122,51,.16)}
-.timeline .ev{font-size:.94rem;line-height:1.4}
-.timeline .latest .ev{font-weight:700}
-.timeline .when{color:var(--muted);font-size:.8rem;margin-top:.2rem}
-.cta-row{padding:0 1.75rem 1.75rem}
-.cta-row a{display:inline-flex;align-items:center;gap:.4rem;
-  background:var(--dhl-yellow);color:#333;text-decoration:none;
-  padding:.75rem 1.25rem;border-radius:6px;font-weight:700;font-size:.9rem;
-  transition:background .15s}
-.cta-row a:hover{background:var(--dhl-yellow-dark)}
-.empty{background:var(--card);border:1px solid var(--line);border-radius:8px;
-  padding:2.25rem 1.75rem;text-align:center;color:var(--muted);font-size:.93rem;
-  line-height:1.55}
-.empty strong{display:block;color:var(--ink);font-size:1.05rem;margin-bottom:.5rem}
-.empty b{color:var(--ink)}
-footer{background:#fff;border-top:1px solid var(--line);padding:1.75rem 0;margin-top:2rem}
-footer .wrap{max-width:820px;margin:0 auto;padding:0 1.25rem;
-  display:flex;flex-wrap:wrap;gap:1.5rem;justify-content:center;font-size:.83rem}
-footer a{color:var(--muted);text-decoration:none;font-weight:600}
-footer a:hover{color:var(--dhl-red);text-decoration:underline}
-footer .copy{width:100%;text-align:center;color:#999;font-size:.74rem;margin-top:.5rem}
-@media(max-width:640px){
-  .details{grid-template-columns:1fr 1fr}
-  .step{font-size:.64rem}
-  .dhl-header nav{display:none}
-  h1{font-size:1.35rem}
-  .status{font-size:1.3rem}
-  .dhl-logo{font-size:1.7rem}
-}
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    background: #f4f4f6; color: #1c1c1c;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== Top utility bar ===== */
+  .topbar {
+    background: #4d148c; height: 34px;
+    display: flex; align-items: center; padding: 0 24px;
+  }
+  .topbar .links { display: flex; gap: 22px; margin-left: auto; }
+  .topbar a { color: #fff; font-size: 12px; text-decoration: none; opacity: .85; }
+  .topbar a:hover { opacity: 1; text-decoration: underline; }
+
+  /* ===== Header ===== */
+  header {
+    background: #fff; border-bottom: 1px solid #e3e3e8;
+    padding: 18px 24px; display: flex; align-items: center; gap: 32px;
+  }
+  .logo {
+    font-size: 30px; font-weight: 800; letter-spacing: -1.5px;
+    line-height: 1; user-select: none;
+  }
+  .logo .fed { color: #4d148c; }
+  .logo .ex  { color: #ff6600; }
+  .mainnav { display: flex; gap: 26px; }
+  .mainnav a {
+    color: #2c2c2c; font-size: 14px; font-weight: 600;
+    text-decoration: none; padding: 6px 0;
+  }
+  .mainnav a:hover { color: #4d148c; }
+  .mainnav a.active { color: #4d148c; border-bottom: 3px solid #ff6600; }
+
+  /* ===== Page shell ===== */
+  .shell { max-width: 1080px; margin: 0 auto; padding: 28px 24px 60px; }
+
+  /* ===== Tracking bar ===== */
+  .trackbar {
+    display: flex; gap: 0; background: #fff;
+    border: 1px solid #dcdce2; border-radius: 6px;
+    padding: 5px; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+    margin-bottom: 24px;
+  }
+  .trackbar input {
+    flex: 1; border: 0; outline: none; font-size: 15px;
+    padding: 12px 14px; font-family: inherit; color: #1c1c1c;
+    min-width: 0;
+  }
+  .trackbar input::placeholder { color: #9a9aa5; }
+  .trackbar button {
+    background: #ff6600; color: #fff; border: 0;
+    font-size: 13px; font-weight: 700; letter-spacing: .05em;
+    padding: 0 30px; border-radius: 4px; cursor: pointer;
+    text-transform: uppercase;
+  }
+  .trackbar button:hover { background: #e55a00; }
+
+  /* ===== Two-column layout ===== */
+  .grid {
+    display: grid; grid-template-columns: 1fr 320px; gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+
+  /* ===== Status card ===== */
+  .panel {
+    background: #fff; border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.06);
+    overflow: hidden;
+  }
+  .panel + .panel { margin-top: 20px; }
+
+  .status-head {
+    padding: 24px 28px 20px;
+    border-bottom: 1px solid #ececf0;
+  }
+  .status-kicker {
+    font-size: 11px; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: #8a8a95; margin-bottom: 6px;
+  }
+  .status-title {
+    font-size: 26px; font-weight: 800; color: #4d148c;
+    line-height: 1.15; margin: 0 0 6px;
+  }
+  .status-desc { font-size: 14px; color: #555; line-height: 1.5; margin: 0; }
+  .status-desc strong { color: #1c1c1c; }
+
+  /* ===== Progress stepper ===== */
+  .stepper {
+    display: flex; padding: 26px 28px 8px;
+    position: relative;
+  }
+  .stepper::before {
+    content: ""; position: absolute;
+    top: 36px; left: 48px; right: 48px; height: 3px;
+    background: #e6e6ec;
+  }
+  .stepper .fill {
+    position: absolute; top: 36px; left: 48px; height: 3px;
+    background: #4d148c; width: 62%;
+  }
+  .step {
+    flex: 1; text-align: center; position: relative; z-index: 1;
+  }
+  .step .dot {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #fff; border: 3px solid #d3d3db;
+    margin: 0 auto 10px; display: grid; place-items: center;
+    font-size: 11px; font-weight: 800; color: #fff;
+  }
+  .step.done .dot { background: #4d148c; border-color: #4d148c; }
+  .step.current .dot {
+    background: #ff6600; border-color: #ff6600;
+    box-shadow: 0 0 0 5px rgba(255,102,0,.18);
+  }
+  .step .lbl {
+    font-size: 11px; font-weight: 700; letter-spacing: .04em;
+    text-transform: uppercase; color: #8a8a95; line-height: 1.3;
+    padding: 0 6px;
+  }
+  .step.done .lbl, .step.current .lbl { color: #1c1c1c; }
+
+  /* ===== ETA strip ===== */
+  .eta-strip {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    border-top: 1px solid #ececf0;
+  }
+  .eta-strip .cell {
+    padding: 18px 24px; border-right: 1px solid #ececf0;
+  }
+  .eta-strip .cell:last-child { border-right: 0; }
+  .eta-strip .k {
+    font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
+    color: #8a8a95; margin-bottom: 4px;
+  }
+  .eta-strip .v { font-size: 14px; font-weight: 700; color: #1c1c1c; }
+
+  /* ===== History ===== */
+  .hist-head {
+    padding: 20px 28px 0;
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .hist-head h2 {
+    font-size: 15px; font-weight: 700; margin: 0;
+    text-transform: uppercase; letter-spacing: .06em; color: #4d148c;
+  }
+  .hist-head a { font-size: 13px; color: #4d148c; font-weight: 600; text-decoration: none; }
+  .hist-head a:hover { text-decoration: underline; }
+
+  .hist-list { list-style: none; margin: 12px 0 0; padding: 0 28px 24px; }
+  .hist-list li {
+    position: relative; padding: 14px 0 14px 26px;
+    border-bottom: 1px solid #f2f2f5;
+    display: flex; justify-content: space-between; gap: 16px;
+    font-size: 13.5px;
+  }
+  .hist-list li:last-child { border-bottom: 0; }
+  .hist-list li::before {
+    content: ""; position: absolute; left: 0; top: 19px;
+    width: 9px; height: 9px; border-radius: 50%;
+    background: #d3d3db;
+  }
+  .hist-list li:first-child::before {
+    background: #ff6600; box-shadow: 0 0 0 4px rgba(255,102,0,.18);
+  }
+  .hist-list .desc { font-weight: 600; color: #1c1c1c; }
+  .hist-list .loc { color: #555; font-size: 12.5px; margin-top: 2px; }
+  .hist-list .when {
+    color: #767676; font-size: 12px; white-space: nowrap;
+    text-align: right; min-width: 96px;
+  }
+
+  /* ===== Facts sidebar ===== */
+  .facts { padding: 20px 24px 24px; }
+  .facts h3 {
+    font-size: 12px; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: #4d148c;
+    margin: 0 0 14px; padding-bottom: 10px;
+    border-bottom: 1px solid #ececf0;
+  }
+  .fact { margin-bottom: 14px; }
+  .fact:last-child { margin-bottom: 0; }
+  .fact .k {
+    font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em;
+    color: #8a8a95; margin-bottom: 2px;
+  }
+  .fact .v { font-size: 13.5px; font-weight: 600; color: #1c1c1c; line-height: 1.35; }
+  .fact .v.mono { font-family: "SF Mono", Menlo, monospace; font-size: 13px; }
+
+  .actions { padding: 0 24px 24px; }
+  .actions a {
+    display: block; text-align: center;
+    font-size: 13px; font-weight: 700; letter-spacing: .03em;
+    text-decoration: none; padding: 11px 0; border-radius: 5px;
+    margin-bottom: 10px;
+  }
+  .actions a.primary { background: #4d148c; color: #fff; }
+  .actions a.primary:hover { background: #3a0f6a; }
+  .actions a.ghost {
+    color: #4d148c; border: 1px solid #d8cbe8;
+  }
+  .actions a.ghost:hover { background: #f7f2fc; }
+
+  footer {
+    border-top: 1px solid #e3e3e8; padding: 24px;
+    text-align: center; font-size: 12px; color: #767676;
+  }
+  footer a { color: #4d148c; text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
 
-<header class="dhl-header">
-  <div class="wrap">
-    <a class="dhl-logo" href="https://www.dhl.com/" target="_blank" rel="noopener">DHL</a>
-    <div class="dhl-divider"></div>
-    <div class="dhl-section">Tracking</div>
-    <nav>
-      <a href="https://www.dhl.com/global-en/home/our-divisions/express.html" target="_blank" rel="noopener">Ship</a>
-      <a href="https://www.dhl.com/global-en/home/tracking.html" target="_blank" rel="noopener">Track</a>
-      <a href="https://www.dhl.com/global-en/home/help-and-support.html" target="_blank" rel="noopener">Help</a>
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="links">
+      <a href="#">Sign Up</a>
+      <a href="#">Log In</a>
+      <a href="#">Help</a>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="logo"><span class="fed">Fed</span><span class="ex">Ex</span></div>
+    <nav class="mainnav">
+      <a href="#">Ship</a>
+      <a href="#" class="active">Track</a>
+      <a href="#">Manage</a>
+      <a href="#">Print</a>
+      <a href="#">Locations</a>
+      <a href="#">Support</a>
     </nav>
-  </div>
-</header>
+  </header>
 
-<main class="wrap-main">
-  <h1>Track your shipment</h1>
-  <p class="lede">Enter your DHL tracking number to see the latest status, location and estimated delivery.</p>
+  <div class="shell">
 
-  <form class="search" id="form">
-    <input id="q" placeholder="e.g. JD246813579012345678"
-           autocomplete="off" spellcheck="false" aria-label="Tracking number">
-    <button type="submit">Track</button>
-  </form>
+    <!-- Tracking bar -->
+    <form class="trackbar" onsubmit="return false;">
+      <input type="text" placeholder="Enter a tracking, door tag, or confirmation number" value="7712 3456 7890 1234">
+      <button type="submit">Track</button>
+    </form>
 
-  <div id="result" aria-live="polite"></div>
-</main>
+    <div class="grid">
 
-<footer>
-  <div class="wrap">
-    <a href="https://www.dhl.com/global-en/home/tracking.html" target="_blank" rel="noopener">Track a Shipment</a>
-    <a href="https://www.dhl.com/global-en/home/our-divisions/express.html" target="_blank" rel="noopener">DHL Express</a>
-    <a href="https://www.dhl.com/global-en/home/help-and-support.html" target="_blank" rel="noopener">Help & Support</a>
-    <a href="https://www.dhl.com/global-en/home/contact-us.html" target="_blank" rel="noopener">Contact Us</a>
-    <a href="https://www.dhl.com/global-en/home.html" target="_blank" rel="noopener">DHL.com</a>
-  </div>
-</footer>
+      <!-- ============ LEFT COLUMN ============ -->
+      <div>
 
-<script>
-const CONFIG = {
-  deliveryAddress:
-    "1210 S Pine Island Rd, Suite 400\n" +
-    "Plantation, FL 33324\n" +
-    "United States",
-  defaultTrackingNumber: "JD246813579012345678"
-};
+        <!-- Status panel -->
+        <div class="panel">
+          <div class="status-head">
+            <div class="status-kicker">Tracking status</div>
+            <h1 class="status-title">In Transit</h1>
+            <p class="status-desc">
+              On the way — estimated delivery <strong>Thursday, Jan 2 by 8:00 PM</strong>
+            </p>
+          </div>
 
-const DB = {
-  "JD246813579012345678": {
-    number: "JD246813579012345678", status: "With delivery courier", key: "out_for_delivery",
-    eta: "Expected today by 6:00 PM", service: "DHL Express Worldwide",
-    weight: "1.5 kg", shipDate: "Dec 7, 2026", origin: "Dubai, AE",
-    destination: CONFIG.deliveryAddress, signed: "Signature required",
-    events: [
-      { when: "Dec 9, 2026 · 7:48 AM", place: "Plantation, FL, US",     desc: "With delivery courier" },
-      { when: "Dec 9, 2026 · 6:15 AM", place: "Fort Lauderdale, FL, US", desc: "Arrived at delivery facility" },
-      { when: "Dec 9, 2026 · 2:30 AM", place: "Miami, FL, US",          desc: "Departed from MIAMI GATEWAY" },
-      { when: "Dec 8, 2026 · 11:45 PM", place: "Miami, FL, US",          desc: "Processed at MIAMI GATEWAY" },
-      { when: "Dec 8, 2026 · 8:20 PM", place: "Miami, FL, US",           desc: "Arrived at MIAMI GATEWAY" },
-      { when: "Dec 8, 2026 · 1:00 PM", place: "Leipzig, DE",             desc: "Departed from LEIPZIG" },
-      { when: "Dec 8, 2026 · 10:00 AM", place: "Leipzig, DE",            desc: "Processed at LEIPZIG" },
-      { when: "Dec 7, 2026 · 9:30 PM", place: "Dubai, AE",               desc: "Departed from DUBAI" },
-      { when: "Dec 7, 2026 · 2:45 PM", place: "Dubai, AE",               desc: "Shipment picked up" }
-    ]
-  }
-};
-const STEPS = ["Picked up", "In transit", "With courier", "Delivered"];
-const STEP_OF = { in_transit: 1, out_for_delivery: 2, delivered: 3, exception: 1 };
-const norm = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-const esc  = s => String(s).replace(/[&<>"']/g, c =>
-  ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+          <!-- Progress stepper -->
+          <div class="stepper">
+            <div class="fill"></div>
+            <div class="step done">
+              <div class="dot">✓</div>
+              <div class="lbl">Label<br>created</div>
+            </div>
+            <div class="step done">
+              <div class="dot">✓</div>
+              <div class="lbl">Picked<br>up</div>
+            </div>
+            <div class="step current">
+              <div class="dot">●</div>
+              <div class="lbl">In<br>transit</div>
+            </div>
+            <div class="step">
+              <div class="dot"></div>
+              <div class="lbl">Out for<br>delivery</div>
+            </div>
+            <div class="step">
+              <div class="dot"></div>
+              <div class="lbl">Delivered</div>
+            </div>
+          </div>
 
-const form   = document.getElementById("form");
-const input  = document.getElementById("q");
-const result = document.getElementById("result");
-
-function dhlUrl(trackingNum) {
-  return "/global-en/home/tracking/tracking-express.html?submit=1&tracking-id=" + encodeURIComponent(trackingNum);
-}
-
-function currentTracking() {
-  const urlParams = new URLSearchParams(window.location.search);
-  const trackId = urlParams.get("tracking-id");
-  if (trackId) return trackId;
-  
-  const path = location.pathname.match(/\/track\/([^\/]+)\/?$/i);
-  if (path) return decodeURIComponent(path[1]);
-  return "";
-}
-
-form.addEventListener("submit", e => {
-  e.preventDefault();
-  const v = input.value.trim();
-  if (!v) return;
-  history.pushState({}, "", dhlUrl(v));
-  render(v);
-});
-
-window.addEventListener("popstate", () => {
-  const n = currentTracking();
-  if (n) input.value = n;
-  render(n || CONFIG.defaultTrackingNumber);
-});
-
-function render(raw) {
-  const key = norm(raw);
-  if (!key) { result.innerHTML = ""; return; }
-
-  const s = DB[key];
-  if (!s) {
-    result.innerHTML = `
-      <div class="empty">
-        <strong>No shipment found</strong>
-        We couldn't find a shipment matching <b>${esc(raw)}</b>.<br>
-        Check the number and try again.
-      </div>`;
-    return;
-  }
-
-  const stepIdx = STEP_OF[s.key] ?? 0;
-  const stepsHtml = STEPS.map((label, i) => {
-    const done    = i < stepIdx;
-    const current = i === stepIdx && s.key !== "delivered";
-    const cls = [(done ? "done" : ""), (current ? "current" : "")].filter(Boolean).join(" ");
-    return `<div class="step ${cls}"><div class="dot"></div>${label}</div>`;
-  }).join("");
-
-  const eventsHtml = s.events.map((e, i) => {
-    const cls = [i === 0 ? "latest" : "", i === 0 && s.key === "delivered" ? "delivered" : ""]
-      .filter(Boolean).join(" ");
-    return `
-      <li class="${cls}">
-        <div class="ev">${esc(e.desc)}</div>
-        <div class="when">${esc(e.when)} · ${esc(e.place)}</div>
-      </li>`;
-  }).join("");
-
-  const statusClass = s.key === "delivered" ? "delivered" : "inprogress";
-  // CHANGED: Now goes to the general tracking page instead of the specific number
-  const trackUrl = "https://www.dhl.com/global-en/home/tracking.html";
-
-  result.innerHTML = `
-    <div class="card">
-      <div class="card-head">
-        <div>
-          <h2 class="status ${statusClass}">${esc(s.status)}</h2>
-          <div class="num">${esc(s.number)}</div>
+          <!-- ETA strip -->
+          <div class="eta-strip">
+            <div class="cell">
+              <div class="k">Estimated delivery</div>
+              <div class="v">Thu, Jan 2 · 8:00 PM</div>
+            </div>
+            <div class="cell">
+              <div class="k">Last update</div>
+              <div class="v">Today, 9:15 PM</div>
+            </div>
+            <div class="cell">
+              <div class="k">Service</div>
+              <div class="v">FedEx Ground</div>
+            </div>
+          </div>
         </div>
-      </div>
 
-      <div class="address-block">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8a7500"
-             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
-          <circle cx="12" cy="10" r="3"/>
-        </svg>
-        <div>
-          <div class="address-label">Delivery address</div>
-          <div class="address-value">${esc(s.destination)}</div>
+        <!-- History panel -->
+        <div class="panel">
+          <div class="hist-head">
+            <h2>Travel history</h2>
+            <a href="#">Show all updates</a>
+          </div>
+          <ul class="hist-list">
+            <li>
+              <div>
+                <div class="desc">In transit</div>
+                <div class="loc">Portland, OR</div>
+              </div>
+              <div class="when">Today<br>9:15 PM</div>
+            </li>
+            <li>
+              <div>
+                <div class="desc">Departed FedEx hub</div>
+                <div class="loc">Sacramento, CA</div>
+              </div>
+              <div class="when">Today<br>4:05 PM</div>
+            </li>
+            <li>
+              <div>
+                <div class="desc">Arrived at FedEx hub</div>
+                <div class="loc">Sacramento, CA</div>
+              </div>
+              <div class="when">Dec 30<br>11:30 AM</div>
+            </li>
+            <li>
+              <div>
+                <div class="desc">Picked up</div>
+                <div class="loc">Los Angeles, CA</div>
+              </div>
+              <div class="when">Dec 28<br>4:05 PM</div>
+            </li>
+            <li>
+              <div>
+                <div class="desc">Label created</div>
+                <div class="loc">Online</div>
+              </div>
+              <div class="when">Dec 28<br>9:30 AM</div>
+            </li>
+          </ul>
         </div>
+
       </div>
 
-      <div class="steps">${stepsHtml}</div>
+      <!-- ============ RIGHT COLUMN ============ -->
+      <div>
 
-      <dl class="details">
-        <div><dt>Estimated delivery</dt><dd>${esc(s.eta)}</dd></div>
-        <div><dt>Service</dt><dd>${esc(s.service)}</dd></div>
-        <div><dt>Weight</dt><dd>${esc(s.weight)}</dd></div>
-        <div><dt>Ship date</dt><dd>${esc(s.shipDate)}</dd></div>
-        <div><dt>Origin</dt><dd>${esc(s.origin)}</dd></div>
-        <div><dt>Signature</dt><dd>${esc(s.signed)}</dd></div>
-      </dl>
+        <!-- Shipment facts -->
+        <div class="panel">
+          <div class="facts">
+            <h3>Shipment facts</h3>
+            <div class="fact">
+              <div class="k">Tracking number</div>
+              <div class="v mono">7712 3456 7890 1234</div>
+            </div>
+            <div class="fact">
+              <div class="k">Origin</div>
+              <div class="v">Los Angeles, CA</div>
+            </div>
+            <div class="fact">
+              <div class="k">Destination</div>
+              <div class="v">Seattle, WA</div>
+            </div>
+            <div class="fact">
+              <div class="k">Ship date</div>
+              <div class="v">Dec 28, 2026</div>
+            </div>
+            <div class="fact">
+              <div class="k">Weight</div>
+              <div class="v">5 lb 0 oz</div>
+            </div>
+            <div class="fact">
+              <div class="k">Pieces</div>
+              <div class="v">1</div>
+            </div>
+          </div>
+        </div>
 
-      <div class="tl-head">Shipment history</div>
-      <ul class="timeline">${eventsHtml}</ul>
+        <!-- Actions -->
+        <div class="panel">
+          <div class="actions" style="padding-top:20px;">
+            <a href="#" class="primary">Get delivery notifications</a>
+            <a href="#" class="ghost">Report a problem</a>
+          </div>
+        </div>
 
-      <div class="cta-row">
-        <a href="${trackUrl}" target="_blank" rel="noopener">
-          Track another shipment on DHL.com →
-        </a>
       </div>
-    </div>`;
-}
 
-const initial = currentTracking() || CONFIG.defaultTrackingNumber;
-if (initial) {
-  input.value = initial;
-  if (!currentTracking()) {
-    history.replaceState({}, "", dhlUrl(initial));
-  }
-  render(initial);
-}
-</script>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2026 — Static preview mockup. Not affiliated with FedEx.</p>
+    <p><a href="#">Privacy</a> · <a href="#">Terms</a> · <a href="#">Contact</a></p>
+  </footer>
+
 </body>
 </html>
